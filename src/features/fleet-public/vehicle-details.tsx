@@ -58,7 +58,7 @@ export function RateStrip({ rates, today }: { rates: UpcomingRate[]; today: stri
   if (rates.length === 0) return null;
   return (
     <div>
-      <ul className="no-scrollbar -mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1" aria-label="Daily rates for the next two weeks">
+      <ul className="no-scrollbar relative -mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1" aria-label="Daily rates for the next two weeks">
         {rates.map((r) => {
           const peak = isPeakCategory(r.category);
           const hint = rateHint(r.category);

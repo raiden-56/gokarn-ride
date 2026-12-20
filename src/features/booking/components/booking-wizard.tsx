@@ -273,7 +273,7 @@ export function BookingWizard({ data, initial }: { data: WizardData; initial: Se
         </SheetContent>
       </Sheet>
       {/* keep the floating WhatsApp button clear of the quote bar on small screens */}
-      <style>{`@media (max-width: 1023px){a[aria-label="Chat with us on WhatsApp"]{bottom:6.5rem}}`}</style>
+      <style>{`@media (max-width: 1023px){a[aria-label="Chat with us on WhatsApp"]{bottom:6.5rem}body{padding-bottom:5.5rem}}`}</style>
     </div>
   );
 }

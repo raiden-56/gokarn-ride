@@ -157,6 +157,20 @@
   ::selection {
     background: color-mix(in oklab, var(--color-gold) 45%, transparent);
   }
+  /* Responsive guards. Grid and flex children default to `min-width: auto`, so a
+     single nowrap/truncated line can push a whole card past a phone's edge.
+     Letting grid children shrink keeps every grid inside its container; any
+     utility (e.g. `min-w-max`) still overrides this because utilities win. */
+  .grid > * {
+    min-width: 0;
+  }
+  /* Last line of defence: never let stray content make the page scroll sideways
+     (mobile browsers zoom the whole page out when that happens). `clip` keeps
+     position: sticky working, unlike `hidden`. */
+  html,
+  body {
+    overflow-x: clip;
+  }
 }
 
 /* Components: overridable by any utility class (e.g. `eyebrow text-gold`). */

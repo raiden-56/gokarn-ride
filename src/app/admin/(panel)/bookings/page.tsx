@@ -99,7 +99,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
       ) : (
         <>
           {/* desktop table */}
-          <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+          <div className="hidden overflow-hidden rounded-xl border bg-card xl:block">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
@@ -157,7 +157,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
           </div>
 
           {/* mobile cards */}
-          <ul className="space-y-2 md:hidden">
+          <ul className="space-y-2 md:grid md:grid-cols-2 md:gap-3 md:space-y-0 xl:hidden">
             {rows.map((b) => {
               const overdue = (b.status === "active" || b.status === "handed_over") && new Date(b.return_at).getTime() < now;
               return (
