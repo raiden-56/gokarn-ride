@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { MapPin, MessageCircle, Phone } from "lucide-react";
-import { formatPhone } from "@/lib/format";
+import { dialDigits, formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DeliveryDetails } from "@/types/db";
 
@@ -23,7 +23,7 @@ export function KeyValue({ items, className, cols = 2 }: { items: { label: strin
 
 export function TelLink({ phone, className }: { phone: string | null | undefined; className?: string }) {
   if (!phone) return <span className="text-muted-foreground">—</span>;
-  const digits = phone.replace(/\D/g, "");
+  const digits = dialDigits(phone);
   return (
     <a href={`tel:+${digits}`} className={cn("inline-flex items-center gap-1 tabular text-foreground hover:text-primary hover:underline", className)}>
       <Phone className="size-3.5 text-muted-foreground" />
@@ -35,7 +35,7 @@ export function TelLink({ phone, className }: { phone: string | null | undefined
 export function WhatsAppChatLink({ phone, className }: { phone: string | null | undefined; className?: string }) {
   if (!phone) return null;
   return (
-    <a href={`https://wa.me/${phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline", className)}>
+    <a href={`https://wa.me/${dialDigits(phone)}`} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline", className)}>
       <MessageCircle className="size-3.5" /> Chat
     </a>
   );

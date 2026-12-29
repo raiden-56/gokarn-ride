@@ -15,7 +15,7 @@ When `NEXT_PUBLIC_SUPABASE_URL` is not set (or `NEXT_PUBLIC_DEMO_MODE=true`), th
 
 - Postgres runs inside the server process ([PGlite](https://pglite.dev)). At startup it replays the real `supabase/migrations` and `supabase/seed.sql`, so the schema, RLS policies and booking functions are the same ones production uses. A small adapter in `src/lib/demo` answers the app's Supabase calls: queries, RPCs, sign-in and file storage.
 - `src/lib/demo/seed.ts` adds demo accounts and 13 bookings in every stage: new requests, held, payment awaiting verification, confirmed, active, overdue, completed, cancelled and rejected. They are created through the real booking functions, with dates relative to today.
-- **Data is in memory.** It resets when the server restarts and at least every 24 h (`DEMO_RESET_HOURS`). On Vercel several server instances can run at once, and each has its own copy, so a change made on one may not show on another. That is fine for a demo; a real business needs Supabase (section 4).
+- **Data is in memory.** It resets when the server restarts and at least every 24 h (`DEMO_RESET_HOURS`). On Vercel several server instances can run at once, and each has its own copy, so a change made on one may not show on another. The demo data itself has the same ids, booking references and pass codes on every instance, so a page from one works with the next. That is fine for a demo; a real business needs Supabase (section 4).
 - Demo sign-ins (shown on the login pages of a demo deployment):
 
   | Who | Email | Password |

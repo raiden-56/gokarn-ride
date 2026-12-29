@@ -15,8 +15,7 @@ async function demoBookingRef(): Promise<string | null> {
     .from("bookings")
     .select("reference")
     .eq("status", "confirmed")
-    .eq("customer_snapshot->>phone", `91${DEMO_PASS_BOOKING.phone}`)
-    .limit(1)
+    .eq("reference", DEMO_PASS_BOOKING.reference)
     .maybeSingle();
   return (data as { reference: string } | null)?.reference ?? null;
 }

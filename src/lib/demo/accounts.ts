@@ -14,4 +14,4 @@ export const DEMO_ACCOUNTS = {
 export const GUEST_USER_ID = DEMO_ACCOUNTS.guest.id;
 
 /** A demo booking with a confirmed rental pass, for trying the QR check-in. */
-export const DEMO_PASS_BOOKING = { phone: "9876500001" };
+export const DEMO_PASS_BOOKING = { reference: "GK2612-DEMO1", phone: "9876500001" };

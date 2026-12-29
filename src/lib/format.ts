@@ -45,6 +45,12 @@ export function normalizePhone(raw: string): string | null {
   return null;
 }
 
+/** Digits to dial or message. A number typed without a country code is taken as Indian. */
+export function dialDigits(raw: string): string {
+  const international = raw.trim().startsWith("+");
+  return (international ? null : normalizePhone(raw)) ?? raw.replace(/\D/g, "");
+}
+
 export function formatPhone(normalized: string | null | undefined): string {
   if (!normalized) return "—";
   if (normalized.startsWith("91") && normalized.length === 12) {

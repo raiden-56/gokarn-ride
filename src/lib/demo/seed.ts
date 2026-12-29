@@ -3,11 +3,13 @@
 // (create_booking_request, approve_booking, record_payment, verify_payment,
 // record_deposit, start_rental, complete_return, complete_booking, ...).
 // Dates are relative to "now", so the demo always looks current.
+// Ids, references and pass codes are the same on every server (see
+// sql/90_demo_patch.sql), because a hosted demo can run on several.
 // No reviews are seeded: the site only shows genuine customer reviews.
 import { createUser } from "./auth";
 import { buildDemoClient } from "./client-core";
 import { getBaseDb } from "./db";
-import { DEMO_ACCOUNTS } from "./accounts";
+import { DEMO_ACCOUNTS, DEMO_PASS_BOOKING } from "./accounts";
 
 const DAY = 86_400_000;
 const IST = 5.5 * 3_600_000;
@@ -28,6 +30,8 @@ function soon(hours: number): Date {
 type Step = "approve" | "pay_pending" | "confirm" | "handover" | "return" | "complete" | "cancel" | "reject";
 
 interface Spec {
+  /** Fixed booking reference. Real references never use the letter O, so they can't clash. */
+  ref: string;
   name: string;
   phone: string;
   email?: string;
@@ -48,6 +52,7 @@ async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | nu
 
 export async function seedDemoData() {
   const db = await getBaseDb();
+  await db.query("select set_config('app.demo_seeding', 'on', false)");
   const { owner, staff, customer, guest } = DEMO_ACCOUNTS;
 
   // ------------------------------------------------------------ accounts
@@ -126,24 +131,27 @@ export async function seedDemoData() {
   // ------------------------------------------------------------ bookings
   const later = soon(2);
   const specs: Spec[] = [
-    { name: "Aarav Sharma", phone: "9876500001", email: customer.email, account: true, vehicle: 0, pickup: later, ret: new Date(later.getTime() + 2 * DAY), steps: ["approve", "confirm"] },
-    { name: "Priya Nair", phone: "9876500002", vehicle: 0, pickup: istAt(2, 9), ret: istAt(4, 9), steps: [] },
-    { name: "Rohan Mehta", phone: "9876500003", vehicle: 1, pickup: istAt(5, 10), ret: istAt(8, 10), delivery: { hotel: "Namaste Cafe stay", address: "Om Beach Road, Gokarna" }, steps: [] },
-    { name: "Ananya Iyer", phone: "9876500004", vehicle: 2, pickup: istAt(3, 9), ret: istAt(5, 9), steps: ["approve"] },
-    { name: "Kabir Rao", phone: "9876500005", vehicle: 3, pickup: istAt(2, 8), ret: istAt(3, 8), steps: ["approve", "pay_pending"] },
-    { name: "Meera Kulkarni", phone: "9876500006", vehicle: 1, pickup: istAt(1, 9), ret: istAt(3, 9), delivery: { hotel: "Kudle Beach View Resort", address: "Kudle Beach, Gokarna" }, steps: ["approve", "confirm"] },
-    { name: "Daniel Fernandes", phone: "9876500007", vehicle: 4, pickup: istAt(-2, 9), ret: istAt(0, 18), steps: ["approve", "confirm", "handover"] },
-    { name: "Sara Thomas", phone: "9876500008", vehicle: 3, pickup: istAt(-3, 10), ret: new Date(Date.now() - 2 * 3_600_000), steps: ["approve", "confirm", "handover"] },
-    { name: "Vikram Shetty", phone: "9876500009", vehicle: 2, pickup: istAt(-10, 9), ret: istAt(-7, 9), steps: ["approve", "confirm", "handover", "return", "complete"] },
-    { name: "Aarav Sharma", phone: "9876500001", email: customer.email, account: true, vehicle: 0, pickup: istAt(-20, 9), ret: istAt(-18, 9), steps: ["approve", "confirm", "handover", "return", "complete"] },
-    { name: "Neha Gupta", phone: "9876500010", vehicle: 4, pickup: istAt(-15, 8), ret: istAt(-12, 8), delivery: { hotel: "Paradise Beach Huts", address: "Paradise Beach trail, Gokarna" }, steps: ["approve", "confirm", "handover", "return", "complete"] },
-    { name: "Arjun Desai", phone: "9876500011", vehicle: 1, pickup: istAt(6, 9), ret: istAt(7, 9), steps: ["approve", "cancel"], note: "Plans changed" },
-    { name: "Ishita Bose", phone: "9876500012", vehicle: 5, pickup: istAt(1, 7), ret: istAt(2, 7), steps: ["reject"], note: "Requested time is before opening hours" },
+    // Finished rentals come first: recording a return marks the scooter as available,
+    // which must not happen after someone else has taken it out.
+    { ref: "GK2612-DEMO9", name: "Vikram Shetty", phone: "9876500009", vehicle: 2, pickup: istAt(-10, 9), ret: istAt(-7, 9), steps: ["approve", "confirm", "handover", "return", "complete"] },
+    { ref: "GK2612-DEMOA", name: "Aarav Sharma", phone: "9876500001", email: customer.email, account: true, vehicle: 0, pickup: istAt(-20, 9), ret: istAt(-18, 9), steps: ["approve", "confirm", "handover", "return", "complete"] },
+    { ref: "GK2612-DEMOB", name: "Neha Gupta", phone: "9876500010", vehicle: 4, pickup: istAt(-15, 8), ret: istAt(-12, 8), delivery: { hotel: "Paradise Beach Huts", address: "Paradise Beach trail, Gokarna" }, steps: ["approve", "confirm", "handover", "return", "complete"] },
+    { ref: DEMO_PASS_BOOKING.reference, name: "Aarav Sharma", phone: "9876500001", email: customer.email, account: true, vehicle: 0, pickup: later, ret: new Date(later.getTime() + 2 * DAY), steps: ["approve", "confirm"] },
+    { ref: "GK2612-DEMO2", name: "Priya Nair", phone: "9876500002", vehicle: 0, pickup: istAt(2, 9), ret: istAt(4, 9), steps: [] },
+    { ref: "GK2612-DEMO3", name: "Rohan Mehta", phone: "9876500003", vehicle: 1, pickup: istAt(5, 10), ret: istAt(8, 10), delivery: { hotel: "Namaste Cafe stay", address: "Om Beach Road, Gokarna" }, steps: [] },
+    { ref: "GK2612-DEMO4", name: "Ananya Iyer", phone: "9876500004", vehicle: 2, pickup: istAt(3, 9), ret: istAt(5, 9), steps: ["approve"] },
+    { ref: "GK2612-DEMO5", name: "Kabir Rao", phone: "9876500005", vehicle: 3, pickup: istAt(2, 8), ret: istAt(3, 8), steps: ["approve", "pay_pending"] },
+    { ref: "GK2612-DEMO6", name: "Meera Kulkarni", phone: "9876500006", vehicle: 1, pickup: istAt(1, 9), ret: istAt(3, 9), delivery: { hotel: "Kudle Beach View Resort", address: "Kudle Beach, Gokarna" }, steps: ["approve", "confirm"] },
+    { ref: "GK2612-DEMO7", name: "Daniel Fernandes", phone: "9876500007", vehicle: 4, pickup: istAt(-2, 9), ret: istAt(0, 18), steps: ["approve", "confirm", "handover"] },
+    { ref: "GK2612-DEMO8", name: "Sara Thomas", phone: "9876500008", vehicle: 3, pickup: istAt(-3, 10), ret: new Date(Date.now() - 2 * 3_600_000), steps: ["approve", "confirm", "handover"] },
+    { ref: "GK2612-DEMOC", name: "Arjun Desai", phone: "9876500011", vehicle: 1, pickup: istAt(6, 9), ret: istAt(7, 9), steps: ["approve", "cancel"], note: "Plans changed" },
+    { ref: "GK2612-DEMOD", name: "Ishita Bose", phone: "9876500012", vehicle: 5, pickup: istAt(1, 7), ret: istAt(2, 7), steps: ["reject"], note: "Requested time is before opening hours" },
   ];
 
-  let utr = 400_000_000_000 + Math.floor(Math.random() * 1e9);
+  let utr = 400_318_226_507;
   for (const spec of specs) {
     const { vehicle, quote } = quoteFor(spec);
+    await db.query("select set_config('app.demo_reference', $1, false)", [spec.ref]);
     const booking = (await must(
       svc.rpc("create_booking_request", {
         p: {
@@ -215,6 +223,7 @@ export async function seedDemoData() {
     ]),
     "enquiries",
   );
+  await db.query("select set_config('app.demo_seeding', 'off', false)");
 }
 
 /** Sets created/approval/payment/handover/return times of a past booking relative to its rental period. */
